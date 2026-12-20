@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#faf8f3">
+<meta name="description" content="Было — личный фотодневник. Сохраняй селфи и мысли, отмечай настроение и листай воспоминания по дням.">
+<title>Было — личный фотодневник</title>
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon.svg">
+<link rel="preload" as="image" href="landscape.webp">
+<link rel="preload" as="font" href="lora400.woff" type="font/woff" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script>
+const portable=false;let installEvent,installed=portable||matchMedia('(display-mode:standalone)').matches||navigator.standalone,offline=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;window.installReady?.()});
+addEventListener('appinstalled',()=>{installed=true;installEvent=null;window.installReady?.()});
+try{document.documentElement.dataset.theme=localStorage.theme||'light';document.documentElement.dataset.motion=localStorage.motion||'on'}catch{}
+</script>
+<script defer src="icons.js"></script>
+<script defer src="vault.js"></script>
+<script defer src="app.js"></script>
+<script defer src="album.js"></script>
+<script defer src="extras.js"></script>
+<script defer src="profile.js"></script>
+</head>
+<body>
+<header></header>
+<main id="main"></main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="intro" hidden aria-label="Заставка"></div>
+<noscript>Для дневника нужно включить JavaScript.</noscript>
+</body></html>

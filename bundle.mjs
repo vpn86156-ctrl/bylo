@@ -1,0 +1,16 @@
+import {readFileSync as file,writeFileSync as save} from 'node:fs';
+import {Script} from 'node:vm';
+const read=f=>file(f,'utf8');
+let js='';
+let html=read('index.html').replace(/<link [^>]+>/g,'').replace('const portable=false','const portable=true').replace(/<script defer src="([^"]+)"><\/script>/g,(_,s)=>{js+=read(s)+'\n';return ''});
+const css=(':root{--land:url(landscape.webp);--sky:url(sky.webp)}'+read('app.css').replaceAll('url(landscape.webp)','var(--land)').replaceAll('url(sky.webp)','var(--sky)')).replace(/url\(([^)]+)\)/g,(_,src)=>'url(data:'+(src.endsWith('woff')?'font/woff':'image/webp')+';base64,'+file(src).toString('base64')+')');
+js=js.replaceAll('src="icon.svg"','src="data:image/png;base64,'+file('icon-192.png').toString('base64')+'"').replaceAll('src="world.svg"','src="data:image/svg+xml;base64,'+file('world.svg').toString('base64')+'"').replace("indexedDB.open('bylo-local'","indexedDB.open('bylo-portable'");
+new Script(js);
+const licenses=['lora','manrope','caveat'].map(n=>read(n+'-license.txt')).join('\n');
+html=html.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>'<script>'+js+'</script>\n<!--\n'+licenses.replaceAll('--','—')+'\n-->\n</body>');
+save('bylo.html',html);
+import {createHash} from 'node:crypto';
+const sw=read('sw.js');
+const digest=createHash('sha256');
+for(const f of sw.match(/const files=\[(.*?)\]/)[1].split(',').map(s=>s.slice(1,-1)))if(f!=='./')digest.update(file(f));
+save('sw.js',sw.replace(/bylo-shell-[a-z0-9]+/, 'bylo-shell-'+digest.digest('hex').slice(0,12)));
