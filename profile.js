@@ -67,7 +67,7 @@ function guard(){
 async function load(pass){
  db=await vault.unlock(pass);
  active=true;route=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'today';
- render()
+ render();if($('#intro').hidden)enterPage()
 }
 Object.assign(handlers,{
  install,lock:guard,

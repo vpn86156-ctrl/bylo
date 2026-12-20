@@ -29,7 +29,7 @@ function bindSearch(){
  if(q)q.oninput=()=>{filterText=q.value;listLimit=30;$('#list').innerHTML=listHtml()};
  if(m){
    m.onclick=()=>{try{m.showPicker()}catch{}};
-   m.onchange=()=>{if(m.value&&m.checkValidity()){month=m.value;render()}};
+   m.onchange=()=>{if(m.value&&m.checkValidity()){let direction=m.value>month?1:-1;month=m.value;render();changePanel('.calendarGrid',direction)}};
    swipe($('.calendarGrid'),n=>{if(n<0||month<today.slice(0,7))handlers.month(n)})
  }
 }
@@ -46,8 +46,8 @@ function compare(){
  els.forEach(el=>el.onchange=refresh);refresh()
 }
 Object.assign(handlers,{
- albumMode:v=>{albumMode=v;render()},
- month:n=>{let base=dateOf(month+'-01');base.setMonth(base.getMonth()+(+n));if(base.getFullYear()>=1900)month=+n===0?today.slice(0,7):iso(base).slice(0,7);render()},
+ albumMode:v=>{albumMode=v;render();changePanel(v==='list'?'#list':'.calendar',v==='list'?1:-1)},
+ month:n=>{let base=dateOf(month+'-01');base.setMonth(base.getMonth()+(+n));if(base.getFullYear()>=1900)month=+n===0?today.slice(0,7):iso(base).slice(0,7);render();changePanel('.calendarGrid',+n)},
  loadMore:()=>{listLimit+=30;$('#list').innerHTML=listHtml()},
  shuffle:()=>{let a=days();if(!a.length)return popup(noDays());view(a[Math.floor(Math.random()*a.length)])},
  compare
@@ -64,7 +64,7 @@ function chart(keys){
  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#f27245" stop-opacity=".28"/><stop offset="100%" stop-color="#f27245" stop-opacity="0"/></linearGradient></defs>
  <polygon points="${points[0][0]},100 ${line} ${points.at(-1)[0]},100" fill="url(#fade)"/>
  <polyline vector-effect="non-scaling-stroke" fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-width="3" points="${line}"/></svg>
- ${points.map(([x,y],i)=>button('view '+records[i],'','','dot','style="left:'+x+'%;top:'+y+'%" title="'+full(records[i])+' · '+metricValue(records[i],statKey)+' из '+max+'" aria-label="'+full(records[i])+'"')).join('')}</div>
+ ${points.map(([x,y],i)=>button('view '+records[i],'','','dot','style="left:'+x+'%;top:'+y+'%;animation-delay:'+Math.round(45+4*x)+'ms" title="'+full(records[i])+' · '+metricValue(records[i],statKey)+' из '+max+'" aria-label="'+full(records[i])+'"')).join('')}</div>
  <div class="row muted"><span>${full(startDate)}</span><span>${full(endDate)}</span></div>`
 }
 function heat(y){
@@ -104,8 +104,8 @@ function yearPage(){
 Object.assign(handlers,{
  period:p=>{period=p;if(p!=='custom'){startDate=shift(today,1-Number(p));endDate=today}render()},
  metric:m=>{statKey=m;render()},
- heat:n=>{heatYear+=+n;render()},
+ heat:n=>{heatYear+=+n;render();changePanel('.heat',+n)},
  range:()=>{let a=$('#start').value,b=$('#end').value;if(!a||!b||b>today||a>b)return toast('Проверь даты периода');startDate=a;endDate=b;render()},
- year:n=>{year+=+n;render()},
+ year:n=>{year+=+n;render();changePanel('.tileGrid',+n)},
  highlights:()=>{filmType='best';filmYear=year;go('film')}
 })

@@ -1,5 +1,5 @@
-const CACHE='bylo-shell-774948dc4673';
-const files=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','mask.png','icon.svg','landscape.webp','sky.webp','world.svg','manrope400.woff','manrope700.woff','lora400.woff','lora700.woff','caveat700.woff','app.css','icons.js','vault.js','app.js','album.js','extras.js','profile.js'];
+const CACHE='bylo-shell-5727848c71e7';
+const files=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','mask.png','icon.svg','landscape.webp','sky.webp','world.svg','manrope400.woff','manrope700.woff','lora400.woff','lora700.woff','caveat700.woff','app.css','icons.js','vault.js','app.js','motion.js','album.js','extras.js','profile.js'];
 const urls=files.map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);

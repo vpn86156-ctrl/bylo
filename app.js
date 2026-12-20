@@ -43,11 +43,11 @@ document.addEventListener('click',async e=>{
  try{await handlers[action](...params)}catch(err){console.error(err);toast(err.message||'Попробуй ещё раз')}
 });
 function cleanup(){if(unbind)unbind();unbind=null;dirty=false}
-function closeNow(){body.append($('#toast'));cleanup();modal.close();modal.innerHTML='';body.classList.remove('inDialog')}
+function closeNow(){modal.classList.remove('exiting');modal.getAnimations?.().forEach(a=>a.cancel());body.append($('#toast'));cleanup();modal.close();modal.innerHTML='';body.classList.remove('inDialog')}
 function closeDialog(){
  if(busy||!modal.open)return;
  if(dirty&&!confirm('Закрыть без сохранения изменений?'))return;
- closeNow()
+ closeWithMotion()
 }
 modal.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
 modal.addEventListener('click',e=>{if(e.target===modal)closeDialog()});
@@ -56,6 +56,7 @@ function popup(html,cls=''){
  modal.className=cls;
  body.append($('#toast'));modal.innerHTML='<section class="sheet">'+iconBtn('close','x','Закрыть','iconBtn close')+html+'</section>';
  modal.append($('#toast'));body.classList.add('inDialog');if(!modal.open)modal.showModal();
+ if(cls==='editor')cascade('.photoEdit,.field,.moods,.scale,details',30,11,30,modal);
  modal.scrollTop=0;$('.close',modal)?.focus({preventScroll:true});
 }
 async function save(id,value,add,remove){
@@ -74,9 +75,10 @@ function intro(replay=false){
  el.hidden=false;
  el.innerHTML=`<div class="introArt"></div><div class="cinema"><div class="snap"><div></div><b>Было</b></div></div><div class="shutter"></div>${button('skip','Пропустить','','skip')}`;
  el.className='running';
+ clearTimeout(intro.reveal);intro.reveal=setTimeout(()=>enterPage(),2120)
  clearTimeout(intro.timer);intro.timer=setTimeout(handlers.skip,2700)
 }
-handlers.skip=()=>{let el=$('#intro');el.hidden=true;el.innerHTML='';el.className=''};
+handlers.skip=()=>{let el=$('#intro');if(el.hidden)return;clearTimeout(intro.reveal);if(el.contains(document.activeElement))enterPage();el.hidden=true;el.innerHTML='';el.className=''};
 const nav=[['today','Сегодня'],['album','Воспоминания'],['stats','Статистика'],['more','Ещё']];
 const titles={today:'Сегодня',album:'Воспоминания',stats:'Статистика',more:'Ещё',user:'Профиль',letter:'Письма в будущее',heart:'Мечты',globe:'Карта воспоминаний',film:'Фильм',year:'Итоги года'};
 function header(){
@@ -104,8 +106,7 @@ function go(next,back=false){
  if(next==='today')weekOffset=0;
  if(!back&&location.hash!=='#'+next)history.pushState(null,'','#'+next);
  const swap=()=>{route=next;render();scrollTo(0,0)};
- if(motion()&&document.startViewTransition&&!same)document.startViewTransition(swap);
- else{swap();if(motion()&&!same)main.animate([{opacity:.2,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})}
+ if(motion()&&!same)pageChange(next,swap);else swap()
 }
 addEventListener('popstate',()=>{if(!active)return;if(busy){history.pushState(null,'','#'+route);return}if(modal.open){closeDialog();history.pushState(null,'','#'+route)}else go(location.hash.slice(1),true)});
 function moodBar(val,action){
@@ -150,8 +151,8 @@ function week(){
 Object.assign(handlers,{
  close:closeDialog,go,
  theme:()=>{root.dataset.theme=localStorage.theme=dark()?'light':'dark';header();if(route==='user')render()},
- week:n=>{weekOffset+=+n;$('#week').innerHTML=week();animateIn($('.weekDays'))},
- mood:async i=>{let old=db[today]||{id:today};await save(today,{...old,mood:+i});$$('.feeling .mood').forEach((el,j)=>el.setAttribute('aria-pressed',j===+i));$('#week').innerHTML=week();$('.streak').innerHTML=ic('flame',18)+plural(streak())+' подряд';toast('Настроение сохранено')},
+ week:n=>{weekOffset+=+n;$('#week').innerHTML=week();changePanel('.weekDays',+n)},
+ mood:async i=>{let old=db[today]||{id:today};await save(today,{...old,mood:+i});$$('.feeling .mood').forEach((el,j)=>el.setAttribute('aria-pressed',j===+i));$('#week').innerHTML=week();$('.streak').innerHTML=ic('flame',18)+plural(streak())+' подряд';celebrate($$('.feeling .mood')[+i],+i);toast('Настроение сохранено')},
  answer:()=>{let d=db[today]||{};popup(`<div class="label">${ic('spark')} Вопрос дня</div><h2>${esc(promptFor(today))}</h2><textarea id="answer" aria-label="Ответ" placeholder="Напиши пару строк…" rows="5" maxlength="1600">${esc(d.answer)}</textarea>${button('saveAnswer','Сохранить','check','primary wide')}`);$('#answer').oninput=()=>dirty=true},
  saveAnswer:async()=>{let a=$('#answer').value.trim();if(!a)return toast('Напиши ответ');await save(today,{...db[today],id:today,question:promptFor(today),answer:a});closeNow();render();toast('Ответ сохранён')},
  state:()=>edit(today,'state')
@@ -178,8 +179,8 @@ function scales(d){
 }
 function statePanel(d){return `<h3>Настроение</h3>${moodBar(d.mood,'chooseMood')}${scales(d)}`}
 function bindState(d){
- handlers.chooseMood=i=>{dirty=true;d.mood=d.mood===+i?null:+i;$$('.mood',modal).forEach((el,j)=>el.setAttribute('aria-pressed',j===d.mood))};
- handlers.rating=(m,v)=>{d[m]=d[m]===+v?null:+v;dirty=true;$('#v-'+m).textContent=d[m]?d[m]+' / 10':'—';$$('[data-act^="rating '+m+' "]',modal).forEach((el,i)=>{el.classList.toggle('lit',i<d[m]);el.setAttribute('aria-pressed',i+1===d[m])})}
+ handlers.chooseMood=i=>{dirty=true;d.mood=d.mood===+i?null:+i;$$('.mood',modal).forEach((el,j)=>el.setAttribute('aria-pressed',j===d.mood));if(d.mood!=null)celebrate($$('.mood',modal)[+i],+i)};
+ handlers.rating=(m,v)=>{d[m]=d[m]===+v?null:+v;dirty=true;$('#v-'+m).textContent=d[m]?d[m]+' / 10':'—';$$('[data-act^="rating '+m+' "]',modal).forEach((el,i)=>{if(el.classList.contains('lit')!==(i<d[m]))playMotion(el,[{scale:.83},{scale:1}],235,Math.abs(i+1-Number(v))*14,easeSpring);el.classList.toggle('lit',i<d[m]);el.setAttribute('aria-pressed',i+1===d[m])})}
 }
 function edit(k,mode='entry'){
  if(k>now())return;
@@ -224,7 +225,7 @@ function edit(k,mode='entry'){
          dirty=true;files[id]=img.blob;
          if(extra)d.extras.push(id);else {d.photo=id;d.thumb=img.thumb}
        }
-     }catch(e){toast(e.message)}finally{busy=false;el.value='';if(modal.token===token)redraw()}
+     }catch(e){toast(e.message)}finally{busy=false;el.value='';if(modal.token===token){redraw();animateIn(extra?$('#extraPics'):$('#cover'))}}
    })
  }
  handlers.saveDay=async()=>{
@@ -240,7 +241,7 @@ function edit(k,mode='entry'){
    saving=true;
    const submit=$('[data-act="saveDay"]');submit.disabled=true;submit.textContent='Сохраняю…';
    try{await save(k,d,files,remove)}finally{saving=false;submit.disabled=false;submit.textContent='Сохранить'}
-   closeNow();render();animateIn($('.polaroid .picture'));toast(state?'Состояние сохранено':'Запись сохранена');
+   closeNow();render();savedMotion(state);toast(state?'Состояние сохранено':'Запись сохранена');
    if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
  }
 }
@@ -249,11 +250,7 @@ handlers.delete=async id=>{
  if(!confirm(id.includes(':')?'Удалить вместе с фотографиями?':'Удалить всю запись за '+full(id)+' вместе с фотографиями и показателями?'))return;
  await save(id,null,{},mediaIds(db[id]));closeNow();render();toast('Удалено')
 };
-function swipe(el,fn){
- let x,y;
- el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
- el.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)> 60 && Math.abs(dx)>Math.abs(dy)*1.6)fn(dx>0?-1:1)},{passive:true})
-}
+function swipe(el,fn){dragPage(el,fn)}
 async function loadPhotos(){
  let urls=[];const previous=unbind;unbind=()=>{previous?.();urls.forEach(x=>URL.revokeObjectURL(x))};
  for(let el of $$('img[data-media]',modal)){
@@ -276,8 +273,8 @@ function view(k,direction=0){
  const keyFn=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
  document.addEventListener('keydown',keyFn);unbind=()=>document.removeEventListener('keydown',keyFn);
  swipe($('.sheet'),step);
- if(direction&&motion())$('.sheet').animate([{transform:'translateX('+Number(direction)*45+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:280,easing:'ease-out'});
- handlers.selectPic=i=>{let src=$$('.picGrid img',modal)[+i].src;if(src)$('#fullImg').src=src};
+ if(direction)turnPage(Number(direction));
+ handlers.selectPic=i=>{let src=$$('.picGrid img',modal)[+i].src;if(src){$('#fullImg').src=src;animateIn($('#fullImg'))}};
  loadPhotos()
 }
 handlers.view=view;

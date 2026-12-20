@@ -114,9 +114,6 @@ nav{gap:clamp(18px,2.5vw,41px)}
 @keyframes sunDance{50%{transform:rotate(28deg)}}
 @keyframes stroke{from{transform:scaleX(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(17px)}}
-@keyframes leave{to{opacity:0;transform:translateY(-12px) scale(.99)}}
-::view-transition-old(root){animation:leave .2s ease both}
-::view-transition-new(root){animation:rise .37s .11s var(--ease) both}
 header{view-transition-name:navbar}
 ::view-transition-group(navbar){z-index:12;animation-duration:.24s}
 #intro{position:fixed;inset:0;background:#f9e4c0;overflow:hidden;display:grid;place-items:center;z-index:50;isolation:isolate}
@@ -335,3 +332,77 @@ dialog #toast{position:sticky;bottom:15px;left:auto;transform:none;margin:-60px 
 }
 @media(min-width:861px) and (max-width:980px){.topbar{width:95%}.tools{gap:4px}nav{gap:13px}.navItem{font-size:.87rem}}
 @media(max-width:345px){.lead p{font-size:.93rem}.lead h1{font-size:1.9rem}.heroBtn{padding-inline:7px}.heroBtn svg{display:none}.mood{font-size:.67rem}.polaroid{padding:6px 6px 0}.streak{display:none}}
+
+/* Motion for the photo journal */
+:root{--flow:cubic-bezier(.19,.85,.25,1);--spring:cubic-bezier(.22,1.42,.4,1);--step:1}
+@keyframes pageOut{to{opacity:0;transform:translateX(calc(-24px * var(--step))) scale(.985)}}
+@keyframes pageIn{from{opacity:0;transform:translateX(calc(38px * var(--step))) scale(.99)}}
+::view-transition-old(root){animation:pageOut .24s cubic-bezier(.4,0,.7,1) both}
+::view-transition-new(root){animation:pageIn .43s .065s var(--flow) both}
+::view-transition-group(navbar){animation-duration:.25s}
+::view-transition-group(active-tab){animation-duration:.46s;animation-timing-function:var(--flow);z-index:14}
+.navItem.current:after{view-transition-name:active-tab;animation:none}
+@media(max-width:860px){
+ .navItem.current:after{display:block;bottom:auto;top:-7px;left:calc(50% - 15px);height:3px;width:30px;border-radius:4px;clip-path:none}
+}
+@keyframes breathe{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -4px;rotate:-.75deg}}
+@keyframes twinkle{0%,100%{opacity:.94;scale:1}50%{opacity:.55;scale:.88}}
+@keyframes flare{from{translate:-140% 0}to{translate:140% 0}}
+@keyframes drift{from{transform:scale(1.012) translateX(-.35%)}to{transform:scale(1.035) translateX(.42%)}}
+@keyframes sunRay{from{opacity:0;scale:.6}60%{opacity:.7}to{opacity:0;scale:1.55}}
+.scenery{animation:drift 27s ease-in-out infinite alternate}
+.polaroid{animation:breathe 7s ease-in-out infinite}
+.polaroid:hover,.polaroid:focus-visible{animation-play-state:paused}
+.rays{animation:twinkle 3s ease-in-out infinite;transform-origin:bottom left}
+.take{position:relative}
+.take:after{content:"";position:absolute;inset:0;border:1px solid white;border-radius:50%;opacity:0;animation:sunRay 4.8s 1.8s infinite}
+.picture{overflow:hidden}
+.picture:after{position:absolute;content:"";inset:-20%;pointer-events:none;background:linear-gradient(112deg,transparent 32%,#fff5 50%,transparent 68%);translate:-140% 0}
+.polaroid:hover .picture:after,.developed .picture:after{animation:flare 1s ease}
+.heroBtn svg,.navItem svg,.quick svg,.tileIcon,.option,.switch i,.question .plane,.memCover img,.cell img,.day img,.picGrid img,.writeLink svg,.metric b,.iconBtn svg,.streak svg{transition:transform .42s var(--flow)}
+button,.upload{transition-property:background-color,transform,color,box-shadow,border-color,scale;transition-duration:.22s,.32s,.2s,.3s,.22s,.23s;transition-timing-function:var(--flow)}
+button:active:not(:disabled),.upload:active{transition-duration:.1s}
+button.polaroid{transition:transform .56s var(--flow),box-shadow .45s,scale .25s}
+@media(hover:hover){
+ .heroBtn:hover svg,.quick:hover svg{transform:rotate(90deg)}
+ .navItem:hover svg,.metric:hover b{transform:translateY(-2px)}
+ .writeLink:hover svg{transform:rotate(-15deg) translateY(-2px)}
+ .feature:hover .tileIcon{transform:rotate(-7deg) scale(1.08)}
+ .memCard:hover img,.cell:hover img,.day:hover img{transform:scale(1.055)}
+ .question:has(.writeLink:hover) .plane{transform:translate(5%,-45%) rotate(-5deg)}
+ .close:hover svg{transform:rotate(90deg)}
+}
+.mood .face{transition:transform .45s var(--spring),outline-color .24s;outline:2px solid transparent;outline-offset:4px;border-radius:50%}
+.mood[aria-pressed=true] .face{outline-color:var(--accent)}
+.fleck{position:absolute;top:31%;left:50%;width:7px;height:7px;pointer-events:none;background:var(--burst);border-radius:100% 10%;z-index:4}
+@keyframes bellows{from{opacity:0;transform:translateY(25px) scale(.964)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}}
+@keyframes softExit{to{opacity:0}}
+dialog[open]{animation:bellows .4s var(--flow)}
+dialog.exiting::backdrop{animation:softExit .19s ease-in forwards}
+dialog.exiting .sheet{pointer-events:none}
+.reader .sheet{touch-action:pan-y pinch-zoom}
+.reader,.calendarGrid,.weekDays{overflow-x:clip}
+@media(max-width:680px){dialog[open]{animation:sheetUp .4s var(--flow)}}
+@keyframes revealGraph{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes revealPoint{from{scale:.1;opacity:0}to{scale:1;opacity:1}}
+.plot>svg{animation:revealGraph .75s var(--flow) both}
+.dot{animation:revealPoint .32s var(--spring) both;transform-origin:left top}
+.mood,.ratings button{transition:background-color .28s,color .24s,scale .25s,transform .28s var(--flow)}
+#toast{transition:transform .38s var(--flow),opacity .24s,visibility .32s}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+[data-motion=off] *::before{animation:none!important;transition:none!important}
+.calendarGrid{touch-action:pan-y pinch-zoom}
+.reader .sheet{overflow-wrap:anywhere}
+dialog.exiting{pointer-events:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .memCard:hover img{transition-duration:.65s}
+}
+.brand,.install{white-space:nowrap;flex-shrink:0}
+@media(min-width:376px) and (max-width:415px){
+ .topbar{gap:4px;width:92%}.tools{gap:3px}.tools .iconBtn{width:37px}.install{padding-inline:9px}
+}
+@media(max-width:390px){.brand{font-size:1.72rem}.install{font-size:.79rem}}
+@media(max-width:350px){.topbar,.tools{gap:3px}}
