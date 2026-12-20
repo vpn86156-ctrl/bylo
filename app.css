@@ -35,7 +35,7 @@ header{position:relative;z-index:5;background:var(--bg);padding-top:env(safe-are
 nav{gap:clamp(18px,2.5vw,41px)}
 .navItem{position:relative;min-height:50px;gap:8px;font-size:.97rem;font-weight:700;color:var(--muted)}
 .navItem.current{color:var(--textRed)}
-.navItem.current:after{content:'';position:absolute;bottom:0;left:1%;width:99%;height:4px;background:var(--accent);clip-path:polygon(0 41%,30% 4%,78% 12%,100% 67%,96% 87%,47% 65%,1% 100%);animation:stroke .38s var(--ease) both;transform-origin:left}
+.navItem.current:after{content:'';position:absolute;bottom:0;left:1%;width:99%;height:4px;background:var(--accent);clip-path:polygon(0 41%,30% 4%,78% 12%,100% 67%,96% 87%,47% 65%,1% 100%);transform-origin:center}
 .tools{gap:14px}
 .install{background:transparent;gap:8px}
 .install svg{width:18px}
@@ -112,10 +112,7 @@ nav{gap:clamp(18px,2.5vw,41px)}
 @keyframes light{50%{opacity:.35}}
 @keyframes fly{50%{transform:translate(5px,-6px) rotate(1deg)}}
 @keyframes sunDance{50%{transform:rotate(28deg)}}
-@keyframes stroke{from{transform:scaleX(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(17px)}}
-header{view-transition-name:navbar}
-::view-transition-group(navbar){z-index:12;animation-duration:.24s}
 #intro{position:fixed;inset:0;background:#f9e4c0;overflow:hidden;display:grid;place-items:center;z-index:50;isolation:isolate}
 .introArt{background:linear-gradient(#40200e18,#421e0a40),url(landscape.webp) 60% center/cover;animation:zoom 2.7s ease-out both}
 .cinema{perspective:1000px}
@@ -323,7 +320,6 @@ dialog #toast{position:sticky;bottom:15px;left:auto;transform:none;margin:-60px 
 .legend{gap:8px}.legend span{font-size:.81rem}
 }
 
-::view-transition{pointer-events:none}
 .portable{margin-top:20px}
 .standalone{text-decoration:none;display:inline-flex;color:var(--textRed)}
 ::selection{background:#ffb59878}
@@ -334,14 +330,7 @@ dialog #toast{position:sticky;bottom:15px;left:auto;transform:none;margin:-60px 
 @media(max-width:345px){.lead p{font-size:.93rem}.lead h1{font-size:1.9rem}.heroBtn{padding-inline:7px}.heroBtn svg{display:none}.mood{font-size:.67rem}.polaroid{padding:6px 6px 0}.streak{display:none}}
 
 /* Motion for the photo journal */
-:root{--flow:cubic-bezier(.19,.85,.25,1);--spring:cubic-bezier(.22,1.42,.4,1);--step:1}
-@keyframes pageOut{to{opacity:0;transform:translateX(calc(-24px * var(--step))) scale(.985)}}
-@keyframes pageIn{from{opacity:0;transform:translateX(calc(38px * var(--step))) scale(.99)}}
-::view-transition-old(root){animation:pageOut .24s cubic-bezier(.4,0,.7,1) both}
-::view-transition-new(root){animation:pageIn .43s .065s var(--flow) both}
-::view-transition-group(navbar){animation-duration:.25s}
-::view-transition-group(active-tab){animation-duration:.46s;animation-timing-function:var(--flow);z-index:14}
-.navItem.current:after{view-transition-name:active-tab;animation:none}
+:root{--flow:cubic-bezier(.19,.85,.25,1);--spring:cubic-bezier(.22,1.42,.4,1);}
 @media(max-width:860px){
  .navItem.current:after{display:block;bottom:auto;top:-7px;left:calc(50% - 15px);height:3px;width:30px;border-radius:4px;clip-path:none}
 }

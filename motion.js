@@ -25,16 +25,36 @@ function enterPage(delay=0){
   cascade('.page > :not(.tileGrid,.profileGrid,.memGrid),.tileGrid > *,.profileGrid .paper,.memCard',delay,18,44)
  }
 }
+let outgoing,slide;
 function pageChange(next,swap){
- const position=key=>['today','album','stats','more','user'].includes(key)?['today','album','stats','more','user'].indexOf(key):5;
+ const order=['today','album','stats','more','user'];
+ const position=key=>order.includes(key)?order.indexOf(key):order.length;
  const direction=position(next)<position(route)?-1:1;
- root.style.setProperty('--step',direction);
- if(!document.startViewTransition){
-  swap();enterPage();return
+ // Keep the live header clickable. A short-lived inert layer carries only the old page.
+ outgoing?.remove();slide?.cancel();
+ const oldTab=$('.navItem.current')?.getBoundingClientRect();
+ const previous=document.createElement('div'),rect=main.getBoundingClientRect();
+ previous.inert=true;
+ previous.setAttribute('aria-hidden','true');
+ previous.style.cssText='position:fixed;pointer-events:none;overflow:clip;z-index:1;top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;height:'+rect.height+'px';
+ while(main.firstChild)previous.append(main.firstChild);
+ swap();
+ if(rect.top<innerHeight&&previous.childElementCount){
+  outgoing=previous;
+  main.after(previous);
+  const a=playMotion(previous,[{opacity:1,translate:'0 0'},{opacity:0,translate:-direction*42+'px 0'}],235,0,'ease-out');
+  const finish=()=>{previous.remove();if(outgoing===previous)outgoing=null};
+  if(a)a.onfinish=a.oncancel=finish;else finish()
  }
- // Transition the shared navigation and let new elements settle independently.
- const change=document.startViewTransition(()=>{swap();enterPage(70)});
- change.ready.catch(()=>{});
+ const tab=$('.navItem.current');
+ if(oldTab&&tab){
+   const current=tab.getBoundingClientRect();
+   const dx=oldTab.left+oldTab.width/2-current.left-current.width/2;
+   const ratio=matchMedia('(max-width:860px)').matches?1:oldTab.width/current.width;
+   if(dx)tab.animate([{transform:'translateX('+dx+'px) scaleX('+ratio+')'},{transform:'none'}],{duration:420,easing:easeOut,pseudoElement:'::after'})
+ }
+ slide=playMotion(main,[{opacity:.08,translate:direction*32+'px 0'},{opacity:1,translate:'0 0'}],365);
+ enterPage(15)
 }
 function changePanel(selector,n=1){
  const el=$(selector);
